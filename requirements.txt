@@ -1,0 +1,15 @@
+fastapi
+uvicorn[standard]
+jinja2
+pandas
+numpy
+scikit-learn
+joblib
+python-multipart
+python-jose[cryptography]
+passlib[bcrypt]
+pytesseract
+pypdf
+Pillow
+groq
+python-dotenv

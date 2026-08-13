@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MedSphere | Doctor Portal</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            med: { 50:"#ecfdf5",100:"#d1fae5",200:"#a7f3d0",500:"#10b981",600:"#059669",700:"#047857",900:"#064e3b" },
+            doc: { 50:"#eff6ff",100:"#dbeafe",500:"#3b82f6",600:"#2563eb",700:"#1d4ed8" }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    .label { display:block; margin-bottom:.5rem; font-size:.875rem; font-weight:600; color:#334155; }
+    .input { width:100%; border-radius:1rem; border:1px solid #e2e8f0; background:white; padding:.75rem .9rem; font-size:.875rem; outline:none; transition:.15s; }
+    .input:focus { border-color:#2563eb; box-shadow:0 0 0 3px rgba(37,99,235,.12); }
+    .tab-btn { padding:.5rem 1.1rem; border-radius:9999px; font-size:.8125rem; font-weight:700; transition:.15s; cursor:pointer; border:none; background:transparent; }
+    .tab-btn.active { background:#2563eb; color:white; }
+    .tab-btn:not(.active) { color:#475569; }
+    .tab-btn:not(.active):hover { background:#f1f5f9; }
+    .badge-low    { background:#d1fae5; color:#065f46; }
+    .badge-mod    { background:#fef3c7; color:#92400e; }
+    .badge-high   { background:#fee2e2; color:#991b1b; }
+    .badge-unk    { background:#f1f5f9; color:#475569; }
+    .risk-chip { display:inline-block; border-radius:9999px; padding:.15rem .7rem; font-size:.75rem; font-weight:700; }
+    .stat-card { border-radius:1.5rem; border:1px solid #e2e8f0; background:white; padding:1.25rem 1.5rem; box-shadow:0 1px 3px rgba(0,0,0,.05); position:relative; overflow:hidden; }
+    .stat-card::before { content:''; position:absolute; left:0; top:0; bottom:0; width:4px; }
+    .stat-card.blue::before   { background:#2563eb; }
+    .stat-card.amber::before  { background:#d97706; }
+    .stat-card.green::before  { background:#059669; }
+    .stat-card.purple::before { background:#7c3aed; }
+    .call-req-card { border-radius:1.25rem; border:1.5px solid #dbeafe; background:#eff6ff; padding:1rem 1.25rem; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen">
+
+<!-- ==================== HEADER ==================== -->
+<header class="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur">
+  <div class="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6">
+    <div class="flex items-center gap-3">
+      <div class="flex h-10 w-10 items-center justify-center rounded-2xl bg-doc-600 text-xl text-white shadow">🩺</div>
+      <div>
+        <h1 class="text-lg font-bold text-slate-900 leading-none">MedSphere</h1>
+        <p class="text-xs text-slate-500">Remote Doctor Portal</p>
+      </div>
+    </div>
+    <div class="flex items-center gap-2 flex-wrap">
+      <span id="queueBadge" class="rounded-full bg-red-100 px-3 py-1 text-xs font-semibold text-red-700 hidden">Queue: 0</span>
+      <button id="availabilityToggle" class="hidden rounded-full bg-med-50 px-3 py-1 text-xs font-semibold text-med-700 cursor-pointer border border-med-200 hover:bg-med-100">🟢 Available</button>
+      <span class="rounded-full bg-doc-50 px-3 py-1 text-xs font-semibold text-doc-700">🩺 <span id="headerUserName">Doctor</span></span>
+      <a href="/" class="rounded-full bg-slate-800 px-3 py-1 text-xs font-semibold text-white hover:bg-slate-700">← Health Worker</a>
+      <button id="logoutBtn" class="hidden rounded-full bg-red-50 px-3 py-1 text-xs font-semibold text-red-700 border border-red-200 hover:bg-red-100">Logout</button>
+    </div>
+  </div>
+  <div class="mx-auto max-w-7xl overflow-x-auto px-4 pb-2 flex gap-1 sm:px-6">
+    <button class="tab-btn active" data-tab="doc-dashboard">📊 Dashboard</button>
+    <button class="tab-btn" data-tab="doc-queue">📋 Queue</button>
+    <button class="tab-btn" data-tab="doc-patients">👥 Patients</button>
+    <button class="tab-btn" data-tab="doc-video">📹 Video Call</button>
+    <button class="tab-btn" data-tab="doc-notes">📝 Consultations</button>
+  </div>
+</header>
+
+<main class="mx-auto max-w-7xl px-4 py-6 sm:px-6">
+
+  <div id="docErrorBox" class="mb-4 hidden rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-700"></div>
+
+  <!-- ================================================
+       TAB: DASHBOARD (doctor)
+  ================================================ -->
+  <div id="tab-doc-dashboard" class="tab-pane">
+    <div class="mb-5 flex items-center justify-between flex-wrap gap-3">
+      <div>
+        <h2 class="text-2xl font-bold text-slate-900">Dashboard</h2>
+        <p class="text-sm text-slate-500">Your activity at a glance</p>
+      </div>
+      <button id="docRefreshDashBtn" type="button" class="rounded-2xl border border-slate-200 px-4 py-2 text-sm font-bold text-slate-700 hover:bg-slate-50">⟳ Refresh</button>
+    </div>
+
+    <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 mb-6">
+      <div class="stat-card blue"><p class="text-xs font-bold uppercase tracking-wide text-slate-500 mb-1">Consultations Today</p><p class="text-3xl font-black" id="doc-ds-today">—</p></div>
+      <div class="stat-card amber"><p class="text-xs font-bold uppercase tracking-wide text-slate-500 mb-1">Pending Queue</p><p class="text-3xl font-black" id="doc-ds-queue">—</p></div>
+      <div class="stat-card green"><p class="text-xs font-bold uppercase tracking-wide text-slate-500 mb-1">Total Patients</p><p class="text-3xl font-black" id="doc-ds-patients">—</p></div>
+      <div class="stat-card purple"><p class="text-xs font-bold uppercase tracking-wide text-slate-500 mb-1">My Status</p>
+        <p class="text-lg font-black mt-1" id="doc-ds-status">—</p>
+      </div>
+    </div>
+
+    <div class="grid gap-6 lg:grid-cols-[1fr_320px]">
+      <!-- Recent Activity -->
+      <div class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+        <h3 class="font-bold text-slate-900 mb-4">Recent Activity</h3>
+        <div id="docDashActivity" class="space-y-3">
+          <p class="text-slate-400 text-sm">Loading…</p>
+        </div>
+      </div>
+      <!-- Quick Actions -->
+      <div class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+        <h3 class="font-bold text-slate-900 mb-4">Quick Actions</h3>
+        <div class="space-y-3">
+          <button onclick="document.querySelector('[data-tab=doc-queue]').click()" class="w-full text-left rounded-2xl bg-amber-50 border border-amber-200 px-4 py-3 text-sm font-bold text-amber-700 hover:bg-amber-100">📋 View Patient Queue</button>
+          <button onclick="document.querySelector('[data-tab=doc-video]').click()" class="w-full text-left rounded-2xl bg-doc-50 border border-doc-200 px-4 py-3 text-sm font-bold text-doc-700 hover:bg-doc-100">📹 Join Video Call</button>
+          <button onclick="document.querySelector('[data-tab=doc-notes]').click()" class="w-full text-left rounded-2xl bg-slate-50 border px-4 py-3 text-sm font-bold text-slate-700 hover:bg-slate-100">📝 View Consultations</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================================================
+       TAB: QUEUE
+  ================================================ -->
+  <div id="tab-doc-queue" class="tab-pane hidden">
+    <div class="mb-5 flex items-center justify-between flex-wrap gap-3">
+      <div>
+        <h2 class="text-2xl font-bold text-slate-900">Patient Queue</h2>
+        <p class="text-sm text-slate-500">Patients awaiting remote consultation — auto-refreshes every 15s</p>
+      </div>
+      <button id="docRefreshQueueBtn" type="button" class="rounded-2xl border border-slate-200 px-4 py-2 text-sm font-bold text-slate-700 hover:bg-slate-50">⟳ Refresh</button>
+    </div>
+
+    <!-- Incoming Call Requests -->
+    <div class="mb-5">
+      <h3 class="font-bold text-slate-800 mb-3 flex items-center gap-2">
+        📞 Incoming Call Requests
+        <span id="callReqBadge" class="hidden rounded-full bg-red-100 text-red-700 text-xs font-bold px-2 py-0.5"></span>
+      </h3>
+      <div id="callRequestsList" class="space-y-3">
+        <p class="text-slate-400 text-sm text-center py-4">No incoming call requests.</p>
+      </div>
+    </div>
+
+    <hr class="border-slate-200 mb-5">
+
+    <div id="docQueueList" class="space-y-3">
+      <p class="text-slate-400 text-sm py-8 text-center">Loading queue…</p>
+    </div>
+  </div>
+
+  <!-- ================================================
+       TAB: PATIENTS (read-only view)
+  ================================================ -->
+  <div id="tab-doc-patients" class="tab-pane hidden">
+    <div class="mb-5">
+      <h2 class="text-2xl font-bold text-slate-900">Patient Records</h2>
+      <p class="text-sm text-slate-500">View assessments and history submitted by health workers</p>
+    </div>
+    <div class="mb-4">
+      <input id="docPatientSearch" type="text" class="input max-w-sm" placeholder="🔍 Search by name, ID or village…">
+    </div>
+    <div class="rounded-3xl border border-slate-200 bg-white shadow-sm overflow-hidden">
+      <table class="w-full text-sm">
+        <thead class="bg-slate-50 border-b border-slate-200">
+          <tr>
+            <th class="text-left px-5 py-3 font-semibold text-slate-600 text-xs uppercase tracking-wide">ID</th>
+            <th class="text-left px-5 py-3 font-semibold text-slate-600 text-xs uppercase tracking-wide">Name</th>
+            <th class="text-left px-5 py-3 font-semibold text-slate-600 text-xs uppercase tracking-wide">Age/Sex</th>
+            <th class="text-left px-5 py-3 font-semibold text-slate-600 text-xs uppercase tracking-wide">Village</th>
+            <th class="text-left px-5 py-3 font-semibold text-slate-600 text-xs uppercase tracking-wide">Last Risk</th>
+            <th class="text-left px-5 py-3 font-semibold text-slate-600 text-xs uppercase tracking-wide">View</th>
+          </tr>
+        </thead>
+        <tbody id="docPatientTableBody" class="divide-y divide-slate-100">
+          <tr><td colspan="6" class="px-5 py-8 text-center text-slate-400">Loading…</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div id="docPatientDrawer" class="hidden mt-6 rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="font-bold text-lg text-slate-900" id="docDrawerName">Patient</h3>
+        <button id="closeDocDrawer" class="text-slate-400 hover:text-slate-700 text-xl">✕</button>
+      </div>
+      <div id="docDrawerBody" class="space-y-4 text-sm text-slate-700"></div>
+    </div>
+  </div>
+
+  <!-- ================================================
+       TAB: VIDEO CALL
+  ================================================ -->
+  <div id="tab-doc-video" class="tab-pane hidden">
+    <div class="mb-5">
+      <h2 class="text-2xl font-bold text-slate-900">Video Consultation</h2>
+      <p class="text-sm text-slate-500">Join a WebRTC session started by the health worker</p>
+    </div>
+    <div class="grid gap-6 lg:grid-cols-[1fr_340px]">
+      <div class="rounded-3xl bg-slate-900 overflow-hidden shadow-xl relative" style="min-height:360px">
+        <video id="docVideoRemote" autoplay playsinline class="w-full h-full object-cover" style="min-height:360px"></video>
+        <video id="docVideoLocal" autoplay playsinline muted class="absolute bottom-4 right-4 w-36 rounded-2xl border-2 border-white shadow-lg"></video>
+        <div id="docCallStatus" class="absolute top-4 left-4 rounded-full bg-black/50 text-white text-xs font-bold px-3 py-1">Not Connected</div>
+      </div>
+      <div class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm space-y-4">
+        <h3 class="font-bold text-slate-900">Join Session</h3>
+        <label><span class="label">Session ID (from health worker)</span>
+          <input id="docSessionId" class="input" placeholder="Paste session ID here">
+        </label>
+        <div class="flex flex-col gap-2 pt-2">
+          <button id="docJoinCallBtn" type="button" class="w-full rounded-2xl bg-doc-600 text-white font-bold py-3 text-sm hover:bg-doc-700">📞 Join Call</button>
+          <button id="docEndCallBtn" type="button" class="w-full rounded-2xl bg-red-500 text-white font-bold py-3 text-sm hover:bg-red-600 hidden">📵 End Call</button>
+        </div>
+        <hr class="border-slate-100">
+        <div class="flex gap-2">
+          <button id="docToggleMicBtn" type="button" class="flex-1 rounded-xl border py-2 text-sm font-bold hover:bg-slate-50">🎤 Mute</button>
+          <button id="docToggleCamBtn" type="button" class="flex-1 rounded-xl border py-2 text-sm font-bold hover:bg-slate-50">📷 Camera</button>
+        </div>
+        <hr class="border-slate-100">
+        <h4 class="font-bold text-slate-800 text-sm">Quick Notes</h4>
+        <label><span class="label">Patient ID</span><input id="notePatientId" class="input" placeholder="Patient ID"></label>
+        <label><span class="label">Notes / Diagnosis</span><textarea id="noteText" rows="3" class="input resize-none" placeholder="Diagnosis, advice…"></textarea></label>
+        <label><span class="label">Prescription</span><textarea id="notePrescription" rows="2" class="input resize-none" placeholder="Medications, dosage…"></textarea></label>
+        <label><span class="label">Follow-up</span><input id="noteFollowUp" class="input" placeholder="Review in 3 days…"></label>
+        <button id="saveNoteBtn" type="button" class="w-full rounded-xl bg-slate-800 text-white text-sm font-bold py-2.5 hover:bg-slate-700">💾 Save Consultation Note</button>
+        <p id="noteSavedMsg" class="text-xs text-med-700 hidden text-center font-semibold">✓ Saved successfully</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================================================
+       TAB: CONSULTATIONS
+  ================================================ -->
+  <div id="tab-doc-notes" class="tab-pane hidden">
+    <div class="mb-5 flex items-center justify-between flex-wrap gap-3">
+      <div>
+        <h2 class="text-2xl font-bold text-slate-900">Consultation Records</h2>
+        <p class="text-sm text-slate-500">All saved doctor notes and prescriptions</p>
+      </div>
+      <button id="docRefreshNotes" type="button" class="rounded-2xl border border-slate-200 px-4 py-2 text-sm font-bold text-slate-700 hover:bg-slate-50">⟳ Refresh</button>
+    </div>
+    <div id="consultationsList" class="space-y-4">
+      <p class="text-slate-400 text-sm py-8 text-center">Loading…</p>
+    </div>
+  </div>
+
+</main>
+
+<footer class="mx-auto max-w-7xl px-4 pb-8 pt-2 text-center text-xs text-slate-400">
+  MedSphere v3.0 • Doctor Portal • BobHacks 2026 • IBM
+</footer>
+
+<script src="/static/auth.js"></script>
+<script src="/static/doctor.js"></script>
+<script src="/static/chatbot.js"></script>
+</body>
+</html>

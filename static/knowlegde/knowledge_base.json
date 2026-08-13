@@ -1,0 +1,253 @@
+[
+  {
+    "id": "KB001",
+    "symptom": "fever",
+    "keywords": ["fever", "temperature", "bukhar", "high temp", "pyrexia", "bukhaar"],
+    "risk_level": "LOW",
+    "title": "Basic Fever Support",
+    "guidance": [
+      "Recheck temperature and monitor the patient.",
+      "Encourage appropriate fluids if the patient can safely drink.",
+      "Record changes in symptoms and vital signs.",
+      "Follow the local clinical protocol for further assessment."
+    ],
+    "red_flags": ["difficulty breathing", "altered mental status", "severe deterioration", "rash"],
+    "escalation": "Escalate for clinical assessment if red-flag symptoms appear.",
+    "source": "WHO Basic Emergency Care / local approved protocol"
+  },
+  {
+    "id": "KB002",
+    "symptom": "cough",
+    "keywords": ["cough", "khansi", "khaansi", "dry cough", "wet cough", "productive cough"],
+    "risk_level": "LOW",
+    "title": "Basic Cough Assessment",
+    "guidance": [
+      "Assess respiratory rate and oxygen saturation.",
+      "Monitor for worsening breathing difficulty.",
+      "Record associated symptoms.",
+      "Follow the approved local clinical protocol."
+    ],
+    "red_flags": ["difficulty breathing", "low oxygen saturation", "altered mental status"],
+    "escalation": "Escalate if respiratory distress or other red flags are present.",
+    "source": "WHO Basic Emergency Care / local approved protocol"
+  },
+  {
+    "id": "KB003",
+    "symptom": "minor wound",
+    "keywords": ["wound", "cut", "minor injury", "chot", "ghav", "laceration", "scratch", "abrasion"],
+    "risk_level": "LOW",
+    "title": "Basic Minor Wound Care",
+    "guidance": [
+      "Assess the wound and check for significant bleeding.",
+      "Use appropriate infection-control precautions.",
+      "Follow the approved wound-care protocol.",
+      "Monitor for deterioration or signs requiring referral."
+    ],
+    "red_flags": ["uncontrolled bleeding", "deep wound", "loss of function", "altered mental status"],
+    "escalation": "Refer for clinical assessment if red flags are present.",
+    "source": "WHO Emergency Care resources / local approved protocol"
+  },
+  {
+    "id": "KB004",
+    "symptom": "chest pain",
+    "keywords": ["chest pain", "chest tightness", "seene mein dard", "heart pain", "chest discomfort", "angina"],
+    "risk_level": "HIGH",
+    "title": "Chest Pain — Emergency Protocol",
+    "guidance": [
+      "Keep the patient calm and seated upright.",
+      "Check pulse, blood pressure and oxygen saturation immediately.",
+      "Do NOT give food or water until assessed by a clinician.",
+      "Activate emergency referral protocol immediately.",
+      "Record time of onset of symptoms and vitals."
+    ],
+    "red_flags": ["sweating", "radiating arm/jaw pain", "shortness of breath", "loss of consciousness"],
+    "escalation": "This is a potential cardiac emergency. Refer to hospital immediately.",
+    "source": "WHO BEC Chest Pain module / local emergency protocol"
+  },
+  {
+    "id": "KB005",
+    "symptom": "shortness of breath",
+    "keywords": ["shortness of breath", "breathing difficulty", "dyspnea", "saans lene mein takleef", "breathless", "gasping"],
+    "risk_level": "HIGH",
+    "title": "Respiratory Distress — Emergency Protocol",
+    "guidance": [
+      "Sit the patient upright.",
+      "Check oxygen saturation (SpO2) immediately.",
+      "Do NOT leave the patient alone.",
+      "Activate emergency referral if SpO2 < 94%.",
+      "Record respiratory rate every 5 minutes."
+    ],
+    "red_flags": ["SpO2 < 90%", "cyanosis", "altered mental status", "inability to speak in full sentences"],
+    "escalation": "Refer to emergency services immediately if SpO2 is critically low.",
+    "source": "WHO BEC Respiratory module / local emergency protocol"
+  },
+  {
+    "id": "KB006",
+    "symptom": "head injury",
+    "keywords": ["head injury", "head trauma", "sir mein chot", "concussion", "skull", "head hit"],
+    "risk_level": "HIGH",
+    "title": "Head Injury Assessment",
+    "guidance": [
+      "Keep patient still; do not move if spinal injury is possible.",
+      "Assess level of consciousness (AVPU scale).",
+      "Do NOT give food or water until clinician assessment.",
+      "Monitor vital signs every 5 minutes.",
+      "Immobilise head and neck if mechanism of injury warrants."
+    ],
+    "red_flags": ["loss of consciousness", "vomiting", "unequal pupils", "seizures", "clear fluid from nose/ears"],
+    "escalation": "Refer immediately to hospital for neurological assessment.",
+    "source": "WHO BEC Head Injury module / local emergency protocol"
+  },
+  {
+    "id": "KB007",
+    "symptom": "snake bite",
+    "keywords": ["snake bite", "saamp", "saanp ka kaatna", "venom", "bite"],
+    "risk_level": "HIGH",
+    "title": "Snake Bite Emergency Protocol",
+    "guidance": [
+      "Keep the patient still and calm; immobilise the bitten limb.",
+      "Remove jewellery/tight clothing near bite.",
+      "Do NOT cut, suck or apply tourniquet.",
+      "Mark the edge of any swelling and note time.",
+      "Transport to hospital immediately for antivenom assessment."
+    ],
+    "red_flags": ["swelling spreading rapidly", "ptosis", "bleeding", "altered mental status"],
+    "escalation": "Immediate hospital referral is mandatory for all suspected snake bites.",
+    "source": "WHO Snakebite guidelines / local emergency protocol"
+  },
+  {
+    "id": "KB008",
+    "symptom": "diarrhea",
+    "keywords": ["diarrhea", "diarrhoea", "loose motions", "dast", "watery stool", "stomach infection"],
+    "risk_level": "LOW",
+    "title": "Basic Diarrhoea Management",
+    "guidance": [
+      "Assess level of dehydration (mild, moderate, severe).",
+      "Start ORS if patient is conscious and can swallow.",
+      "Record number of stools per day and urine output.",
+      "Monitor vital signs and mental status.",
+      "Follow approved ORS preparation protocol."
+    ],
+    "red_flags": ["blood in stool", "altered mental status", "inability to drink", "sunken eyes in child", "severe dehydration"],
+    "escalation": "Escalate if severe dehydration or signs of sepsis.",
+    "source": "WHO Diarrhoea Treatment Guidelines / local protocol"
+  },
+  {
+    "id": "KB009",
+    "symptom": "diarrhea dehydration",
+    "keywords": ["dehydration", "severe diarrhea", "blood in stool", "bloody stool"],
+    "risk_level": "MODERATE",
+    "title": "Moderate Dehydration / Severe Diarrhoea",
+    "guidance": [
+      "Start IV/oral rehydration per approved protocol.",
+      "Monitor vitals every 15 minutes.",
+      "Record urine output.",
+      "Escalate to remote clinical review."
+    ],
+    "red_flags": ["shock", "loss of consciousness", "blood in stool"],
+    "escalation": "Escalate to doctor for remote review and consider hospital referral.",
+    "source": "WHO Diarrhoea Treatment Guidelines / local protocol"
+  },
+  {
+    "id": "KB010",
+    "symptom": "pregnancy complication",
+    "keywords": ["pregnancy", "garbhawastha", "pregnant", "delivery", "labour", "labor", "baby", "antepartum", "postpartum"],
+    "risk_level": "HIGH",
+    "title": "Pregnancy Emergency / Obstetric Complication",
+    "guidance": [
+      "Position patient on left side if possible.",
+      "Monitor fetal heart rate if equipment available.",
+      "Do NOT delay referral for obstetric complications.",
+      "Record any bleeding, contractions or pain.",
+      "Contact nearest maternity facility immediately."
+    ],
+    "red_flags": ["heavy bleeding", "seizures", "loss of consciousness", "absent fetal movement", "premature labour"],
+    "escalation": "Immediate referral to maternity facility is required for any obstetric emergency.",
+    "source": "WHO Safe Childbirth Checklist / local emergency protocol"
+  },
+  {
+    "id": "KB011",
+    "symptom": "burn",
+    "keywords": ["burn", "jalana", "jalna", "scald", "fire burn", "chemical burn"],
+    "risk_level": "MODERATE",
+    "title": "Burn Injury First Aid",
+    "guidance": [
+      "Cool the burn with running cool (not cold) water for at least 10 minutes.",
+      "Do NOT apply toothpaste, oil or butter.",
+      "Cover loosely with clean dressing.",
+      "Assess body surface area involved.",
+      "Refer if > 5% BSA or face/hands/genitals involved."
+    ],
+    "red_flags": ["airway involvement", "> 20% BSA", "circumferential burns", "electrical/chemical source"],
+    "escalation": "Refer if significant BSA, airway burns, or special areas involved.",
+    "source": "WHO BEC Burn module / local approved protocol"
+  },
+  {
+    "id": "KB012",
+    "symptom": "stroke",
+    "keywords": ["stroke", "paralysis", "face drooping", "speech problem", "arm weakness", "lakwa"],
+    "risk_level": "HIGH",
+    "title": "Suspected Stroke — FAST Protocol",
+    "guidance": [
+      "Apply FAST test: Face drooping, Arm weakness, Speech difficulty, Time to call.",
+      "Do NOT give food or water.",
+      "Keep patient calm, do not leave alone.",
+      "Record exact time of symptom onset.",
+      "Immediate hospital referral — stroke is a time-critical emergency."
+    ],
+    "red_flags": ["sudden severe headache", "loss of vision", "seizures", "loss of consciousness"],
+    "escalation": "Immediate hospital transfer. Thrombolysis window is time-critical (< 4.5 hours).",
+    "source": "WHO BEC Stroke module / local emergency protocol"
+  },
+  {
+    "id": "KB013",
+    "symptom": "hypoglycemia",
+    "keywords": ["low blood sugar", "hypoglycemia", "sugar gir gaya", "weakness", "shakiness", "sweating diabetes"],
+    "risk_level": "MODERATE",
+    "title": "Suspected Hypoglycaemia",
+    "guidance": [
+      "Check blood glucose if glucometer is available.",
+      "If conscious and can swallow: give oral glucose / sweet drink.",
+      "Recheck glucose in 15 minutes.",
+      "Monitor level of consciousness.",
+      "Record any diabetes medications taken."
+    ],
+    "red_flags": ["loss of consciousness", "seizures", "glucose < 3 mmol/L unresponsive to oral treatment"],
+    "escalation": "Refer if unconscious or not responding to oral glucose within 15 minutes.",
+    "source": "WHO BEC Diabetes module / local approved protocol"
+  },
+  {
+    "id": "KB014",
+    "symptom": "allergic reaction",
+    "keywords": ["allergy", "allergic", "rash", "urticaria", "hives", "anaphylaxis", "swelling lips"],
+    "risk_level": "MODERATE",
+    "title": "Allergic Reaction Assessment",
+    "guidance": [
+      "Identify and remove allergen if possible.",
+      "Monitor for signs of anaphylaxis.",
+      "Assess airway, breathing, circulation.",
+      "Follow approved allergy protocol.",
+      "Record any medications recently taken."
+    ],
+    "red_flags": ["throat swelling", "difficulty breathing", "hypotension", "loss of consciousness"],
+    "escalation": "Anaphylaxis is life-threatening. Activate emergency protocol immediately.",
+    "source": "WHO Anaphylaxis guide / local approved protocol"
+  },
+  {
+    "id": "KB015",
+    "symptom": "high blood pressure",
+    "keywords": ["high blood pressure", "hypertension", "bp high", "BP zyada", "headache bp"],
+    "risk_level": "MODERATE",
+    "title": "Elevated Blood Pressure",
+    "guidance": [
+      "Recheck BP after 5-minute rest in seated position.",
+      "Record both readings in both arms if possible.",
+      "Ask about headache, vision changes or chest pain.",
+      "Review current medications.",
+      "Escalate for clinical review per approved protocol."
+    ],
+    "red_flags": ["SBP > 180 mmHg", "severe headache", "vision disturbance", "chest pain", "altered consciousness"],
+    "escalation": "Hypertensive urgency/emergency requires immediate clinical review and possible hospital referral.",
+    "source": "WHO Hypertension guide / local approved protocol"
+  }
+]

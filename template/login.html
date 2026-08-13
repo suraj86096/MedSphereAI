@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MedSphere | Login</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            med: { 50:"#ecfdf5",100:"#d1fae5",200:"#a7f3d0",300:"#6ee7b7",500:"#10b981",600:"#059669",700:"#047857",800:"#065f46",900:"#064e3b" }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { background: linear-gradient(135deg, #ecfdf5 0%, #f0fdf4 50%, #d1fae5 100%); }
+    .input { width:100%; border-radius:.75rem; border:1.5px solid #e2e8f0; background:white; padding:.75rem 1rem; font-size:.9rem; outline:none; transition:.15s; }
+    .input:focus { border-color:#059669; box-shadow:0 0 0 3px rgba(5,150,105,.12); }
+    .label { display:block; margin-bottom:.4rem; font-size:.82rem; font-weight:600; color:#374151; }
+    .btn-primary { width:100%; border-radius:.75rem; background:#059669; color:white; padding:.85rem; font-weight:700; font-size:.95rem; transition:.15s; border:none; cursor:pointer; }
+    .btn-primary:hover { background:#047857; }
+    .btn-primary:disabled { opacity:.6; cursor:not-allowed; }
+    .role-btn { flex:1; padding:.6rem 1rem; border-radius:.6rem; font-size:.82rem; font-weight:600; cursor:pointer; transition:.15s; border:1.5px solid #e2e8f0; background:white; color:#6b7280; }
+    .role-btn.active { border-color:#059669; background:#ecfdf5; color:#047857; }
+  </style>
+</head>
+<body class="min-h-screen flex items-center justify-center px-4 py-12">
+
+<div class="w-full max-w-md">
+
+  <!-- Logo -->
+  <div class="text-center mb-8">
+    <div class="inline-flex h-16 w-16 items-center justify-center rounded-2xl bg-med-600 text-3xl text-white shadow-lg mb-4">✚</div>
+    <h1 class="text-3xl font-black text-slate-900">MedSphere</h1>
+    <p class="text-slate-500 text-sm mt-1">AI Virtual Clinic — Rural Healthcare Platform</p>
+  </div>
+
+  <!-- Card -->
+  <div class="bg-white rounded-3xl shadow-xl border border-slate-100 p-8">
+    <h2 class="text-xl font-bold text-slate-900 mb-1">Welcome back</h2>
+    <p class="text-sm text-slate-500 mb-6">Sign in to access the clinic portal</p>
+
+    <!-- Role selector -->
+    <div class="mb-5">
+      <span class="label">I am a:</span>
+      <div class="flex gap-2">
+        <button class="role-btn active" id="roleWorker" onclick="setRole('worker')">👩‍⚕️ Health Worker</button>
+        <button class="role-btn" id="roleDoctor" onclick="setRole('doctor')">🩺 Doctor</button>
+      </div>
+    </div>
+
+    <!-- Error message -->
+    <div id="errorMsg" class="hidden mb-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"></div>
+
+    <!-- Form -->
+    <form id="loginForm" class="space-y-4" onsubmit="handleLogin(event)">
+      <div>
+        <label for="email" class="label">Email Address</label>
+        <input id="email" type="email" class="input" placeholder="priya@medsphere.health" required autocomplete="email">
+      </div>
+      <div>
+        <label for="password" class="label">Password</label>
+        <input id="password" type="password" class="input" placeholder="••••••••••" required autocomplete="current-password">
+      </div>
+
+      <button type="submit" id="submitBtn" class="btn-primary mt-2">
+        Sign In
+      </button>
+    </form>
+
+    <!-- Demo credentials -->
+    <div class="mt-5 rounded-xl bg-slate-50 border border-slate-200 p-4">
+      <p class="text-xs font-bold text-slate-600 mb-2">🔑 Demo Credentials</p>
+      <div class="grid grid-cols-2 gap-2 text-xs text-slate-500">
+        <div>
+          <p class="font-semibold text-slate-700">Health Worker</p>
+          <p>priya@medsphere.health</p>
+          <p>medsphere123</p>
+        </div>
+        <div>
+          <p class="font-semibold text-slate-700">Doctor</p>
+          <p>anjali@medsphere.health</p>
+          <p>medsphere123</p>
+        </div>
+      </div>
+      <div class="mt-2 flex gap-2">
+        <button onclick="fillDemo('worker')" class="flex-1 text-xs rounded-lg bg-med-50 text-med-700 font-bold py-1.5 border border-med-200 hover:bg-med-100">Fill Worker</button>
+        <button onclick="fillDemo('doctor')" class="flex-1 text-xs rounded-lg bg-blue-50 text-blue-700 font-bold py-1.5 border border-blue-200 hover:bg-blue-100">Fill Doctor</button>
+      </div>
+    </div>
+
+    <p class="mt-5 text-center text-sm text-slate-500">
+      New user? <a href="/register" class="font-semibold text-med-700 hover:underline">Create account</a>
+    </p>
+  </div>
+
+  <p class="text-center text-xs text-slate-400 mt-6">MedSphere v3.0 • BobHacks 2026 • IBM</p>
+</div>
+
+<script>
+  let selectedRole = 'worker';
+
+  function setRole(role) {
+    selectedRole = role;
+    document.getElementById('roleWorker').classList.toggle('active', role === 'worker');
+    document.getElementById('roleDoctor').classList.toggle('active', role === 'doctor');
+  }
+
+  function fillDemo(role) {
+    setRole(role);
+    if (role === 'worker') {
+      document.getElementById('email').value = 'priya@medsphere.health';
+    } else {
+      document.getElementById('email').value = 'anjali@medsphere.health';
+    }
+    document.getElementById('password').value = 'medsphere123';
+  }
+
+  async function handleLogin(e) {
+    e.preventDefault();
+    const email    = document.getElementById('email').value.trim();
+    const password = document.getElementById('password').value;
+    const btn      = document.getElementById('submitBtn');
+    const errEl    = document.getElementById('errorMsg');
+
+    errEl.classList.add('hidden');
+    btn.disabled    = true;
+    btn.textContent = 'Signing in…';
+
+    try {
+      const res = await fetch('/api/auth/login', {
+        method:  'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body:    JSON.stringify({ email, password }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.detail || 'Login failed');
+
+      localStorage.setItem('ms_token', data.token);
+      localStorage.setItem('ms_user',  JSON.stringify(data.user));
+
+      // Redirect based on role
+      if (data.user.role === 'doctor') {
+        window.location.href = '/doctor';
+      } else {
+        window.location.href = '/';
+      }
+    } catch (err) {
+      errEl.textContent = err.message;
+      errEl.classList.remove('hidden');
+      btn.disabled    = false;
+      btn.textContent = 'Sign In';
+    }
+  }
+
+  // If already logged in, redirect
+  const existing = localStorage.getItem('ms_token');
+  if (existing) {
+    const user = JSON.parse(localStorage.getItem('ms_user') || '{}');
+    window.location.href = user.role === 'doctor' ? '/doctor' : '/';
+  }
+</script>
+</body>
+</html>

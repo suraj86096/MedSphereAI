@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MedSphere | Register</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            med: { 50:"#ecfdf5",100:"#d1fae5",200:"#a7f3d0",300:"#6ee7b7",500:"#10b981",600:"#059669",700:"#047857",800:"#065f46",900:"#064e3b" }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { background: linear-gradient(135deg, #ecfdf5 0%, #f0fdf4 50%, #d1fae5 100%); }
+    .input { width:100%; border-radius:.75rem; border:1.5px solid #e2e8f0; background:white; padding:.75rem 1rem; font-size:.9rem; outline:none; transition:.15s; }
+    .input:focus { border-color:#059669; box-shadow:0 0 0 3px rgba(5,150,105,.12); }
+    .label { display:block; margin-bottom:.4rem; font-size:.82rem; font-weight:600; color:#374151; }
+    .btn-primary { width:100%; border-radius:.75rem; background:#059669; color:white; padding:.85rem; font-weight:700; font-size:.95rem; transition:.15s; border:none; cursor:pointer; }
+    .btn-primary:hover { background:#047857; }
+    .btn-primary:disabled { opacity:.6; cursor:not-allowed; }
+    .role-btn { flex:1; padding:.6rem 1rem; border-radius:.6rem; font-size:.82rem; font-weight:600; cursor:pointer; transition:.15s; border:1.5px solid #e2e8f0; background:white; color:#6b7280; }
+    .role-btn.active { border-color:#059669; background:#ecfdf5; color:#047857; }
+  </style>
+</head>
+<body class="min-h-screen flex items-center justify-center px-4 py-12">
+
+<div class="w-full max-w-lg">
+
+  <!-- Logo -->
+  <div class="text-center mb-8">
+    <div class="inline-flex h-16 w-16 items-center justify-center rounded-2xl bg-med-600 text-3xl text-white shadow-lg mb-4">✚</div>
+    <h1 class="text-3xl font-black text-slate-900">MedSphere</h1>
+    <p class="text-slate-500 text-sm mt-1">Create your clinic portal account</p>
+  </div>
+
+  <!-- Card -->
+  <div class="bg-white rounded-3xl shadow-xl border border-slate-100 p-8">
+    <h2 class="text-xl font-bold text-slate-900 mb-1">Create Account</h2>
+    <p class="text-sm text-slate-500 mb-6">Join the MedSphere network</p>
+
+    <!-- Role selector -->
+    <div class="mb-5">
+      <span class="label">I am registering as:</span>
+      <div class="flex gap-2">
+        <button class="role-btn active" id="roleWorker" onclick="setRole('worker')">👩‍⚕️ Health Worker</button>
+        <button class="role-btn" id="roleDoctor" onclick="setRole('doctor')">🩺 Doctor</button>
+      </div>
+    </div>
+
+    <!-- Error / success messages -->
+    <div id="errorMsg"   class="hidden mb-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"></div>
+    <div id="successMsg" class="hidden mb-4 rounded-xl border border-med-200 bg-med-50 px-4 py-3 text-sm text-med-700"></div>
+
+    <!-- Form -->
+    <form id="registerForm" class="space-y-4" onsubmit="handleRegister(event)">
+
+      <div class="grid grid-cols-2 gap-4">
+        <div>
+          <label class="label">Full Name *</label>
+          <input id="name" type="text" class="input" placeholder="Priya Sharma" required>
+        </div>
+        <div>
+          <label class="label">Username *</label>
+          <input id="username" type="text" class="input" placeholder="priya_sharma" required>
+        </div>
+      </div>
+
+      <div>
+        <label class="label">Email Address *</label>
+        <input id="email" type="email" class="input" placeholder="priya@example.com" required autocomplete="email">
+      </div>
+
+      <div>
+        <label class="label">Password *</label>
+        <input id="password" type="password" class="input" placeholder="Min 6 characters" required minlength="6" autocomplete="new-password">
+      </div>
+
+      <!-- Worker-only fields -->
+      <div id="workerFields">
+        <label class="label">Village / PHC / Sub-Centre</label>
+        <input id="village" type="text" class="input" placeholder="Rampur Village, Uttar Pradesh">
+      </div>
+
+      <!-- Doctor-only fields (hidden by default) -->
+      <div id="doctorFields" class="hidden space-y-4">
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="label">Specialization *</label>
+            <select id="specialization" class="input">
+              <option value="">Select…</option>
+              <option>General Medicine</option>
+              <option>Cardiology</option>
+              <option>Pediatrics</option>
+              <option>Emergency Medicine</option>
+              <option>Obstetrics & Gynecology</option>
+              <option>Dermatology</option>
+              <option>Orthopedics</option>
+              <option>Ophthalmology</option>
+              <option>ENT</option>
+              <option>Psychiatry</option>
+            </select>
+          </div>
+          <div>
+            <label class="label">Department *</label>
+            <input id="department" type="text" class="input" placeholder="Department name">
+          </div>
+        </div>
+      </div>
+
+      <button type="submit" id="submitBtn" class="btn-primary mt-2">
+        Create Account
+      </button>
+    </form>
+
+    <p class="mt-5 text-center text-sm text-slate-500">
+      Already have an account? <a href="/login" class="font-semibold text-med-700 hover:underline">Sign in</a>
+    </p>
+  </div>
+
+  <p class="text-center text-xs text-slate-400 mt-6">MedSphere v3.0 • BobHacks 2026 • IBM</p>
+</div>
+
+<script>
+  let selectedRole = 'worker';
+
+  function setRole(role) {
+    selectedRole = role;
+    document.getElementById('roleWorker').classList.toggle('active', role === 'worker');
+    document.getElementById('roleDoctor').classList.toggle('active', role === 'doctor');
+    document.getElementById('workerFields').classList.toggle('hidden', role !== 'worker');
+    document.getElementById('doctorFields').classList.toggle('hidden', role !== 'doctor');
+  }
+
+  async function handleRegister(e) {
+    e.preventDefault();
+    const errEl  = document.getElementById('errorMsg');
+    const sucEl  = document.getElementById('successMsg');
+    const btn    = document.getElementById('submitBtn');
+
+    errEl.classList.add('hidden');
+    sucEl.classList.add('hidden');
+    btn.disabled    = true;
+    btn.textContent = 'Creating account…';
+
+    const payload = {
+      username: document.getElementById('username').value.trim(),
+      name:     document.getElementById('name').value.trim(),
+      email:    document.getElementById('email').value.trim(),
+      password: document.getElementById('password').value,
+      role:     selectedRole,
+    };
+
+    if (selectedRole === 'worker') {
+      payload.village = document.getElementById('village').value.trim() || null;
+    } else {
+      payload.specialization = document.getElementById('specialization').value || null;
+      payload.department     = document.getElementById('department').value.trim() || null;
+    }
+
+    try {
+      const res = await fetch('/api/auth/register', {
+        method:  'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body:    JSON.stringify(payload),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.detail || 'Registration failed');
+
+      localStorage.setItem('ms_token', data.token);
+      localStorage.setItem('ms_user',  JSON.stringify(data.user));
+
+      sucEl.textContent = '✓ Account created! Redirecting…';
+      sucEl.classList.remove('hidden');
+
+      setTimeout(() => {
+        window.location.href = data.user.role === 'doctor' ? '/doctor' : '/';
+      }, 1200);
+
+    } catch (err) {
+      errEl.textContent = err.message;
+      errEl.classList.remove('hidden');
+      btn.disabled    = false;
+      btn.textContent = 'Create Account';
+    }
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MedSphere | Health Worker</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            med: { 50:"#ecfdf5",100:"#d1fae5",200:"#a7f3d0",500:"#10b981",600:"#059669",700:"#047857",900:"#064e3b" }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    .label { display:block; margin-bottom:.5rem; font-size:.875rem; font-weight:600; color:#334155; }
+    .input { width:100%; border-radius:1rem; border:1px solid #e2e8f0; background:white; padding:.75rem .9rem; font-size:.875rem; outline:none; transition:.15s; }
+    .input:focus { border-color:#10b981; box-shadow:0 0 0 3px rgba(16,185,129,.12); }
+    .tab-btn { padding:.5rem 1.1rem; border-radius:9999px; font-size:.8125rem; font-weight:700; transition:.15s; cursor:pointer; border:none; background:transparent; }
+    .tab-btn.active { background:#059669; color:white; }
+    .tab-btn:not(.active) { color:#475569; }
+    .tab-btn:not(.active):hover { background:#f1f5f9; }
+    .badge-low    { background:#d1fae5; color:#065f46; }
+    .badge-mod    { background:#fef3c7; color:#92400e; }
+    .badge-high   { background:#fee2e2; color:#991b1b; }
+    .badge-unk    { background:#f1f5f9; color:#475569; }
+    .risk-chip { display:inline-block; border-radius:9999px; padding:.15rem .7rem; font-size:.75rem; font-weight:700; }
+    #videoLocal, #videoRemote { border-radius:1rem; background:#0f172a; width:100%; }
+    .stat-card { border-radius:1.5rem; border:1px solid #e2e8f0; background:white; padding:1.25rem 1.5rem; box-shadow:0 1px 3px rgba(0,0,0,.05); position:relative; overflow:hidden; }
+    .stat-card::before { content:''; position:absolute; left:0; top:0; bottom:0; width:4px; }
+    .stat-card.green::before { background:#059669; }
+    .stat-card.amber::before { background:#d97706; }
+    .stat-card.red::before   { background:#dc2626; }
+    .stat-card.blue::before  { background:#3b82f6; }
+    .stat-card.purple::before { background:#7c3aed; }
+    .gauge-ring { fill:none; stroke-linecap:round; transition:stroke-dashoffset .8s ease; }
+    .doc-card { border-radius:1.25rem; border:1px solid #e2e8f0; background:white; padding:1rem 1.25rem; box-shadow:0 1px 3px rgba(0,0,0,.05); transition:.15s; }
+    .doc-card:hover { border-color:#10b981; }
+    .avail-dot-on  { display:inline-block; width:8px; height:8px; border-radius:50%; background:#10b981; }
+    .avail-dot-off { display:inline-block; width:8px; height:8px; border-radius:50%; background:#ef4444; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen">
+
+<!-- ==================== HEADER ==================== -->
+<header class="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur">
+  <div class="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6">
+    <div class="flex items-center gap-3">
+      <div class="flex h-10 w-10 items-center justify-center rounded-2xl bg-med-600 text-xl text-white shadow">✚</div>
+      <div>
+        <h1 class="text-lg font-bold text-slate-900 leading-none">MedSphere</h1>
+        <p class="text-xs text-slate-500">AI Virtual Clinic — Health Worker</p>
+      </div>
+    </div>
+    <div class="flex items-center gap-2 flex-wrap">
+      <span id="modelStatus" class="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-600">Checking…</span>
+      <span class="rounded-full bg-med-50 px-3 py-1 text-xs font-semibold text-med-700">👤 <span id="headerUserName">Health Worker</span></span>
+      <a href="/doctor" class="rounded-full bg-slate-800 px-3 py-1 text-xs font-semibold text-white hover:bg-slate-700">Doctor Portal →</a>
+      <button id="logoutBtn" class="hidden rounded-full bg-red-50 px-3 py-1 text-xs font-semibold text-red-700 border border-red-200 hover:bg-red-100">Logout</button>
+    </div>
+  </div>
+  <!-- TAB BAR -->
+  <div class="mx-auto max-w-7xl overflow-x-auto px-4 pb-2 flex gap-1 sm:px-6">
+    <button class="tab-btn active" data-tab="dashboard">📊 Dashboard</button>
+    <button class="tab-btn" data-tab="triage">🩺 Triage</button>
+    <button class="tab-btn" data-tab="patients">👥 Patients</button>
+    <button class="tab-btn" data-tab="queue">📋 Queue</button>
+    <button class="tab-btn" data-tab="appointments">📅 Appointments</button>
+    <button class="tab-btn" data-tab="video">📹 Video Call</button>
+    <button class="tab-btn" data-tab="records">📁 Records</button>
+    <button class="tab-btn" data-tab="ocr">🔬 OCR Analysis</button>
+  </div>
+</header>
+
+<!-- ==================== MAIN ==================== -->
+<main class="mx-auto max-w-7xl px-4 py-6 sm:px-6">
+
+  <div id="errorBox" class="mb-4 hidden rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-700"></div>
+
+  <!-- ================================================
+       TAB: DASHBOARD
+  ================================================ -->
+  <div id="tab-dashboard" class="tab-pane">
+    <div class="mb-5 flex items-center justify-between flex-wrap gap-3">
+      <div>
+        <h2 class="text-2xl font-bold text-slate-900">Dashboard</h2>
+        <p class="text-sm text-slate-500">Live overview of clinic activity</p>
+      </div>
+      <button id="refreshDashBtn" type="button" class="rounded-2xl border border-slate-200 px-4 py-2 text-sm font-bold text-slate-700 hover:bg-slate-50">⟳ Refresh</button>
+    </div>
+
+    <!-- Stat Cards -->
+    <div id="dashStatCards" class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 mb-6">
+      <div class="stat-card green"><p class="text-xs font-bold uppercase tracking-wide text-slate-500 mb-1">Total Patients</p><p class="text-3xl font-black" id="ds-patients">—</p></div>
+      <div class="stat-card blue"><p class="text-xs font-bold uppercase tracking-wide text-slate-500 mb-1">Assessments Today</p><p class="text-3xl font-black" id="ds-today">—</p></div>
+      <div class="stat-card red"><p class="text-xs font-bold uppercase tracking-wide text-slate-500 mb-1">High Risk Alerts</p><p class="text-3xl font-black text-red-600" id="ds-highrisk">—</p></div>
+      <div class="stat-card amber"><p class="text-xs font-bold uppercase tracking-wide text-slate-500 mb-1">Queue Length</p><p class="text-3xl font-black" id="ds-queue">—</p></div>
+      <div class="stat-card purple"><p class="text-xs font-bold uppercase tracking-wide text-slate-500 mb-1">Appointments</p><p class="text-3xl font-black" id="ds-appts">—</p></div>
+    </div>
+
+    <div class="grid gap-6 lg:grid-cols-[1fr_320px]">
+      <!-- Recent Activity -->
+      <div class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+        <h3 class="font-bold text-slate-900 mb-4">Recent Activity</h3>
+        <div id="dashActivity" class="space-y-3">
+          <p class="text-slate-400 text-sm">Loading…</p>
+        </div>
+      </div>
+      <!-- Quick Actions -->
+      <div class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+        <h3 class="font-bold text-slate-900 mb-4">Quick Actions</h3>
+        <div class="space-y-3">
+          <button onclick="document.querySelector('[data-tab=triage]').click()" class="w-full text-left rounded-2xl bg-med-50 border border-med-200 px-4 py-3 text-sm font-bold text-med-700 hover:bg-med-100">🩺 New Triage Assessment</button>
+          <button onclick="document.querySelector('[data-tab=patients]').click()" class="w-full text-left rounded-2xl bg-slate-50 border px-4 py-3 text-sm font-bold text-slate-700 hover:bg-slate-100">👥 Register Patient</button>
+          <button onclick="document.querySelector('[data-tab=video]').click()" class="w-full text-left rounded-2xl bg-blue-50 border border-blue-200 px-4 py-3 text-sm font-bold text-blue-700 hover:bg-blue-100">📹 Call a Doctor</button>
+          <button onclick="document.querySelector('[data-tab=ocr]').click()" class="w-full text-left rounded-2xl bg-purple-50 border border-purple-200 px-4 py-3 text-sm font-bold text-purple-700 hover:bg-purple-100">🔬 Analyze Lab Report</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================================================
+       TAB: TRIAGE
+  ================================================ -->
+  <div id="tab-triage" class="tab-pane hidden">
+    <div class="mb-5">
+      <h2 class="text-2xl font-bold text-slate-900">Patient Risk Assessment</h2>
+      <p class="mt-1 text-sm text-slate-500">Enter symptoms & vitals to generate an AI-assisted triage risk category.</p>
+    </div>
+
+    <section class="grid gap-6 lg:grid-cols-[1.4fr_0.8fr]">
+      <div class="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
+        <form id="assessmentForm" class="space-y-7">
+          <div>
+            <div class="mb-4 flex items-center gap-3">
+              <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-med-50 text-sm font-bold text-med-700">01</div>
+              <div><h3 class="font-bold text-slate-900">Patient Information</h3><p class="text-xs text-slate-500">Basic patient details</p></div>
+            </div>
+            <div class="grid gap-4 sm:grid-cols-3">
+              <label><span class="label">Patient ID (optional)</span><input id="triage_patient_id" type="text" class="input" placeholder="Link existing patient"></label>
+              <label><span class="label">Age</span><input id="Age" type="number" min="0" max="120" class="input" placeholder="45"></label>
+              <label><span class="label">Sex</span>
+                <select id="Sex" class="input">
+                  <option value="">Not specified</option>
+                  <option value="1">Male</option>
+                  <option value="2">Female</option>
+                  <option value="3">Other</option>
+                </select>
+              </label>
+              <label><span class="label">Pain Present</span>
+                <select id="Pain" class="input">
+                  <option value="">Not specified</option>
+                  <option value="1">Yes</option>
+                  <option value="2">No</option>
+                </select>
+              </label>
+              <label><span class="label">Language</span>
+                <select id="triage_lang" class="input">
+                  <option value="hi-IN">Hindi</option>
+                  <option value="en-IN">English (India)</option>
+                  <option value="mr-IN">Marathi</option>
+                  <option value="ta-IN">Tamil</option>
+                  <option value="te-IN">Telugu</option>
+                  <option value="kn-IN">Kannada</option>
+                  <option value="gu-IN">Gujarati</option>
+                  <option value="bn-IN">Bengali</option>
+                </select>
+              </label>
+            </div>
+          </div>
+          <div>
+            <div class="mb-4 flex items-center gap-3">
+              <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-med-50 text-sm font-bold text-med-700">02</div>
+              <div><h3 class="font-bold text-slate-900">Symptoms</h3><p class="text-xs text-slate-500">Patient's main complaint</p></div>
+            </div>
+            <label>
+              <span class="label">Chief Complaint</span>
+              <div class="relative">
+                <textarea id="Chief_complain" rows="4" class="input resize-none pr-12" placeholder="e.g. fever and cough for 3 days, shortness of breath…"></textarea>
+                <button type="button" id="micBtn" title="Voice input" class="absolute right-3 top-3 text-slate-400 hover:text-med-600 transition text-xl">🎤</button>
+              </div>
+              <p class="mt-1 text-xs text-slate-400">Click 🎤 to speak (uses browser speech recognition)</p>
+            </label>
+          </div>
+          <div>
+            <div class="mb-4 flex items-center gap-3">
+              <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-med-50 text-sm font-bold text-med-700">03</div>
+              <div><h3 class="font-bold text-slate-900">Vital Signs</h3><p class="text-xs text-slate-500">Enter available measurements</p></div>
+            </div>
+            <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              <label><span class="label">Temperature (°C)</span><input id="BT" type="number" step="0.1" class="input" placeholder="37.0"></label>
+              <label><span class="label">Heart Rate (bpm)</span><input id="HR" type="number" class="input" placeholder="80"></label>
+              <label><span class="label">Respiratory Rate</span><input id="RR" type="number" class="input" placeholder="18"></label>
+              <label><span class="label">SpO₂ (%)</span><input id="Saturation" type="number" step="0.1" class="input" placeholder="98"></label>
+              <label><span class="label">Systolic BP</span><input id="SBP" type="number" class="input" placeholder="120"></label>
+              <label><span class="label">Diastolic BP</span><input id="DBP" type="number" class="input" placeholder="80"></label>
+              <label><span class="label">Pain Score (0–10)</span><input id="NRS_pain" type="number" min="0" max="10" class="input" placeholder="3"></label>
+            </div>
+          </div>
+          <button id="assessBtn" type="submit" class="flex w-full items-center justify-center gap-2 rounded-2xl bg-med-600 px-5 py-4 font-bold text-white shadow-lg shadow-med-600/20 transition hover:bg-med-700 disabled:cursor-not-allowed disabled:opacity-60">
+            <span id="btnText">Assess Patient Risk</span>
+            <svg id="spinner" class="hidden h-5 w-5 animate-spin" viewBox="0 0 24 24" fill="none">
+              <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="3" opacity=".25"/>
+              <path d="M21 12a9 9 0 0 1-9 9" stroke="currentColor" stroke-width="3"/>
+            </svg>
+          </button>
+        </form>
+      </div>
+      <aside class="h-fit lg:sticky lg:top-28 space-y-4">
+        <div id="emptyResult" class="rounded-3xl border border-dashed border-slate-300 bg-white p-7 text-center shadow-sm">
+          <div class="mx-auto flex h-16 w-16 items-center justify-center rounded-3xl bg-slate-100 text-2xl">🩺</div>
+          <h3 class="mt-4 font-bold text-slate-900">Assessment Result</h3>
+          <p class="mt-2 text-sm leading-6 text-slate-500">Fill patient information and click <b>Assess Patient Risk</b>.</p>
+        </div>
+        <div id="resultCard" class="hidden overflow-hidden rounded-3xl border bg-white shadow-sm">
+          <div id="riskBanner" class="p-7 text-center">
+            <div id="riskIcon" class="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-white/70 text-4xl shadow-sm">✓</div>
+            <p class="mt-5 text-xs font-bold uppercase tracking-[.2em] opacity-70">Predicted Triage Risk</p>
+            <h3 id="riskTitle" class="mt-1 text-3xl font-black">LOW</h3>
+            <p id="riskSubtitle" class="mx-auto mt-2 max-w-sm text-sm"></p>
+          </div>
+          <div class="space-y-4 p-6">
+            <div class="rounded-2xl bg-slate-50 p-4">
+              <p class="text-xs font-bold uppercase tracking-wider text-slate-500">Recommended Workflow</p>
+              <p id="riskAction" class="mt-1 text-sm leading-6 text-slate-700"></p>
+            </div>
+            <div id="guidanceBox" class="hidden rounded-2xl bg-med-50 p-4">
+              <p class="text-xs font-bold uppercase tracking-wider text-med-700 mb-2">First-Aid Guidance</p>
+              <div id="guidanceContent" class="space-y-1 text-sm text-slate-700"></div>
+            </div>
+            <button id="ttsBtn" type="button" class="w-full rounded-2xl border border-slate-200 px-4 py-2.5 text-sm font-bold text-slate-700 hover:bg-slate-50 flex items-center justify-center gap-2">
+              🔊 Read Aloud
+            </button>
+            <div id="saveAssessRow" class="hidden">
+              <p class="text-xs text-slate-500 mb-1">Save this assessment to patient record:</p>
+              <div class="flex gap-2">
+                <input id="savePatientIdInput" class="input flex-1 text-xs" placeholder="Patient ID">
+                <button id="saveAssessBtn" type="button" class="rounded-xl bg-med-600 text-white text-xs font-bold px-3 py-2 hover:bg-med-700">Save</button>
+              </div>
+            </div>
+            <div class="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-xs leading-5 text-amber-800">
+              <b>Prototype Safety Note:</b> This prediction is decision-support only and does not replace qualified clinical assessment.
+            </div>
+            <button id="addToQueueBtn" type="button" class="w-full rounded-2xl bg-slate-800 text-white text-sm font-bold px-4 py-3 hover:bg-slate-700 flex items-center justify-center gap-2">
+              📋 Add Patient to Doctor Queue
+            </button>
+            <button id="newAssessmentBtn" type="button" class="w-full rounded-2xl border border-slate-200 px-4 py-3 text-sm font-bold text-slate-700 hover:bg-slate-50">
+              Start New Assessment
+            </button>
+          </div>
+        </div>
+      </aside>
+    </section>
+  </div>
+
+  <!-- ================================================
+       TAB: PATIENTS
+  ================================================ -->
+  <div id="tab-patients" class="tab-pane hidden">
+    <div class="mb-5 flex items-center justify-between flex-wrap gap-3">
+      <div>
+        <h2 class="text-2xl font-bold text-slate-900">Patient Records</h2>
+        <p class="text-sm text-slate-500">All locally stored patient profiles</p>
+      </div>
+      <button id="addPatientBtn" type="button" class="rounded-2xl bg-med-600 text-white text-sm font-bold px-5 py-2.5 hover:bg-med-700">+ Add Patient</button>
+    </div>
+    <div id="addPatientForm" class="hidden mb-6 rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+      <h3 class="font-bold text-slate-800 mb-4">Register New Patient</h3>
+      <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <label><span class="label">Full Name *</span><input id="p_name" class="input" placeholder="Ram Kumar"></label>
+        <label><span class="label">Age</span><input id="p_age" type="number" class="input" placeholder="35"></label>
+        <label><span class="label">Sex</span>
+          <select id="p_sex" class="input">
+            <option value="">—</option>
+            <option>Male</option><option>Female</option><option>Other</option>
+          </select>
+        </label>
+        <label><span class="label">Village</span><input id="p_village" class="input" placeholder="Rampur"></label>
+        <label><span class="label">Phone</span><input id="p_phone" class="input" placeholder="9876543210"></label>
+        <label><span class="label">Language</span>
+          <select id="p_language" class="input">
+            <option>Hindi</option><option>English</option><option>Marathi</option>
+            <option>Tamil</option><option>Telugu</option><option>Kannada</option>
+            <option>Gujarati</option><option>Bengali</option>
+          </select>
+        </label>
+        <label class="sm:col-span-2 lg:col-span-3"><span class="label">Medical History</span><textarea id="p_history" rows="2" class="input resize-none" placeholder="Diabetes, hypertension, allergies…"></textarea></label>
+      </div>
+      <div class="mt-4 flex gap-3">
+        <button id="submitPatientBtn" type="button" class="rounded-xl bg-med-600 text-white font-bold px-6 py-2.5 text-sm hover:bg-med-700">Register Patient</button>
+        <button id="cancelPatientBtn" type="button" class="rounded-xl border px-6 py-2.5 text-sm font-bold text-slate-700 hover:bg-slate-50">Cancel</button>
+      </div>
+    </div>
+    <div class="mb-4">
+      <input id="patientSearch" type="text" class="input max-w-sm" placeholder="🔍 Search by name, ID or village…">
+    </div>
+    <div class="rounded-3xl border border-slate-200 bg-white shadow-sm overflow-hidden">
+      <table class="w-full text-sm">
+        <thead class="bg-slate-50 border-b border-slate-200">
+          <tr>
+            <th class="text-left px-5 py-3 font-semibold text-slate-600 text-xs uppercase tracking-wide">ID</th>
+            <th class="text-left px-5 py-3 font-semibold text-slate-600 text-xs uppercase tracking-wide">Name</th>
+            <th class="text-left px-5 py-3 font-semibold text-slate-600 text-xs uppercase tracking-wide">Age/Sex</th>
+            <th class="text-left px-5 py-3 font-semibold text-slate-600 text-xs uppercase tracking-wide">Village</th>
+            <th class="text-left px-5 py-3 font-semibold text-slate-600 text-xs uppercase tracking-wide">Last Risk</th>
+            <th class="text-left px-5 py-3 font-semibold text-slate-600 text-xs uppercase tracking-wide">Actions</th>
+          </tr>
+        </thead>
+        <tbody id="patientTableBody" class="divide-y divide-slate-100">
+          <tr><td colspan="6" class="px-5 py-8 text-center text-slate-400">Loading…</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div id="patientDrawer" class="hidden mt-6 rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="font-bold text-lg text-slate-900" id="drawerName">Patient Name</h3>
+        <button id="closeDrawer" class="text-slate-400 hover:text-slate-700 text-xl">✕</button>
+      </div>
+      <div id="drawerBody" class="space-y-4 text-sm text-slate-700"></div>
+    </div>
+  </div>
+
+  <!-- ================================================
+       TAB: QUEUE
+  ================================================ -->
+  <div id="tab-queue" class="tab-pane hidden">
+    <div class="mb-5 flex items-center justify-between flex-wrap gap-3">
+      <div>
+        <h2 class="text-2xl font-bold text-slate-900">Doctor Consultation Queue</h2>
+        <p class="text-sm text-slate-500">Walk-in patients waiting for remote doctor consultation</p>
+      </div>
+      <button id="refreshQueueBtn" type="button" class="rounded-2xl border border-slate-200 px-4 py-2 text-sm font-bold text-slate-700 hover:bg-slate-50">⟳ Refresh</button>
+    </div>
+    <div id="queueList" class="space-y-3">
+      <p class="text-slate-400 text-sm py-8 text-center">Loading queue…</p>
+    </div>
+  </div>
+
+  <!-- ================================================
+       TAB: APPOINTMENTS
+  ================================================ -->
+  <div id="tab-appointments" class="tab-pane hidden">
+    <div class="mb-5 flex items-center justify-between flex-wrap gap-3">
+      <div>
+        <h2 class="text-2xl font-bold text-slate-900">Appointments</h2>
+        <p class="text-sm text-slate-500">Scheduled doctor consultations</p>
+      </div>
+      <button id="addApptBtn" type="button" class="rounded-2xl bg-med-600 text-white text-sm font-bold px-5 py-2.5 hover:bg-med-700">+ Book Appointment</button>
+    </div>
+    <div id="addApptForm" class="hidden mb-6 rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+      <h3 class="font-bold text-slate-800 mb-4">Book New Appointment</h3>
+      <div class="grid gap-4 sm:grid-cols-2">
+        <label><span class="label">Patient ID *</span><input id="appt_patient_id" class="input" placeholder="Patient ID (from Patients tab)"></label>
+        <label><span class="label">Date & Time *</span><input id="appt_date" type="datetime-local" class="input"></label>
+        <label><span class="label">Reason</span><input id="appt_reason" class="input" placeholder="Follow-up, new complaint…"></label>
+        <label><span class="label">Priority</span>
+          <select id="appt_priority" class="input">
+            <option value="ROUTINE">Routine</option>
+            <option value="URGENT">Urgent</option>
+            <option value="EMERGENCY">Emergency</option>
+          </select>
+        </label>
+      </div>
+      <div class="mt-4 flex gap-3">
+        <button id="submitApptBtn" type="button" class="rounded-xl bg-med-600 text-white font-bold px-6 py-2.5 text-sm hover:bg-med-700">Book Appointment</button>
+        <button id="cancelApptBtn" type="button" class="rounded-xl border px-6 py-2.5 text-sm font-bold text-slate-700 hover:bg-slate-50">Cancel</button>
+      </div>
+    </div>
+    <div class="rounded-3xl border border-slate-200 bg-white shadow-sm overflow-hidden">
+      <table class="w-full text-sm">
+        <thead class="bg-slate-50 border-b border-slate-200">
+          <tr>
+            <th class="text-left px-5 py-3 font-semibold text-slate-600 text-xs uppercase tracking-wide">ID</th>
+            <th class="text-left px-5 py-3 font-semibold text-slate-600 text-xs uppercase tracking-wide">Patient</th>
+            <th class="text-left px-5 py-3 font-semibold text-slate-600 text-xs uppercase tracking-wide">Scheduled</th>
+            <th class="text-left px-5 py-3 font-semibold text-slate-600 text-xs uppercase tracking-wide">Priority</th>
+            <th class="text-left px-5 py-3 font-semibold text-slate-600 text-xs uppercase tracking-wide">Status</th>
+          </tr>
+        </thead>
+        <tbody id="apptTableBody" class="divide-y divide-slate-100">
+          <tr><td colspan="5" class="px-5 py-8 text-center text-slate-400">Loading…</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ================================================
+       TAB: VIDEO CALL  (Doctor Selection + WebRTC)
+  ================================================ -->
+  <div id="tab-video" class="tab-pane hidden">
+    <div class="mb-5">
+      <h2 class="text-2xl font-bold text-slate-900">Video Consultation</h2>
+      <p class="text-sm text-slate-500">Select a doctor and start a WebRTC peer-to-peer video call</p>
+    </div>
+
+    <!-- Step 1: Doctor Selection -->
+    <div id="videoStep1" class="mb-6">
+      <div class="flex items-center gap-3 mb-4">
+        <div class="flex h-8 w-8 items-center justify-center rounded-full bg-med-600 text-white text-sm font-bold">1</div>
+        <h3 class="font-bold text-slate-900">Select a Doctor</h3>
+        <button id="refreshDoctorsBtn" type="button" class="ml-auto rounded-xl border px-3 py-1.5 text-xs font-bold hover:bg-slate-50">⟳ Refresh</button>
+      </div>
+      <div id="doctorGrid" class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <p class="text-slate-400 text-sm">Loading doctors…</p>
+      </div>
+    </div>
+
+    <!-- Step 2: Call Request Status -->
+    <div id="videoStep2" class="hidden mb-6 rounded-3xl border border-amber-200 bg-amber-50 p-5">
+      <div class="flex items-center gap-3 mb-3">
+        <div class="flex h-8 w-8 items-center justify-center rounded-full bg-amber-500 text-white text-sm font-bold">2</div>
+        <h3 class="font-bold text-slate-900">Waiting for doctor to accept…</h3>
+      </div>
+      <p class="text-sm text-slate-600 mb-2">Session ID: <code id="pendingSessionId" class="bg-white rounded px-2 py-0.5 font-mono text-xs border"></code></p>
+      <p class="text-xs text-slate-500">The doctor will accept or decline your call request. This page auto-polls every 3 seconds.</p>
+      <button id="cancelCallRequestBtn" type="button" class="mt-3 rounded-xl bg-red-50 text-red-600 border border-red-200 px-4 py-2 text-xs font-bold hover:bg-red-100">Cancel Request</button>
+    </div>
+
+    <!-- Video area + controls (shown after accept) -->
+    <div id="videoStep3" class="grid gap-6 lg:grid-cols-[1fr_340px]">
+      <div class="rounded-3xl bg-slate-900 overflow-hidden shadow-xl relative" style="min-height:360px">
+        <video id="videoRemote" autoplay playsinline class="w-full h-full object-cover" style="min-height:360px"></video>
+        <video id="videoLocal" autoplay playsinline muted class="absolute bottom-4 right-4 w-36 rounded-2xl border-2 border-white shadow-lg"></video>
+        <div id="callStatus" class="absolute top-4 left-4 rounded-full bg-black/50 text-white text-xs font-bold px-3 py-1">Not Connected</div>
+      </div>
+      <div class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm space-y-4">
+        <h3 class="font-bold text-slate-900">Session Controls</h3>
+        <label><span class="label">Session ID</span>
+          <div class="flex gap-2">
+            <input id="sessionIdInput" class="input flex-1" placeholder="Enter or generate ID">
+            <button id="genSessionBtn" type="button" class="rounded-xl bg-slate-100 px-3 text-sm font-bold hover:bg-slate-200">Gen</button>
+          </div>
+        </label>
+        <label><span class="label">Your Role</span>
+          <select id="roleSelect" class="input">
+            <option value="caller">Health Worker (Call)</option>
+            <option value="callee">Doctor (Receive)</option>
+          </select>
+        </label>
+        <div class="flex flex-col gap-2 pt-2">
+          <button id="startCallBtn" type="button" class="w-full rounded-2xl bg-med-600 text-white font-bold py-3 text-sm hover:bg-med-700">📞 Start / Join Call</button>
+          <button id="endCallBtn" type="button" class="w-full rounded-2xl bg-red-500 text-white font-bold py-3 text-sm hover:bg-red-600 hidden">📵 End Call</button>
+        </div>
+        <hr class="border-slate-100">
+        <div class="flex gap-2">
+          <button id="toggleMicBtn" type="button" class="flex-1 rounded-xl border py-2 text-sm font-bold hover:bg-slate-50">🎤 Mute</button>
+          <button id="toggleCamBtn" type="button" class="flex-1 rounded-xl border py-2 text-sm font-bold hover:bg-slate-50">📷 Camera</button>
+        </div>
+        <p class="text-xs text-slate-400">Share the <b>Session ID</b> with the doctor so they can join at <code class="bg-slate-100 rounded px-1">/doctor</code>.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================================================
+       TAB: RECORDS
+  ================================================ -->
+  <div id="tab-records" class="tab-pane hidden">
+    <div class="mb-5">
+      <h2 class="text-2xl font-bold text-slate-900">Medical Records & Uploads</h2>
+      <p class="text-sm text-slate-500">Wound photos, prescriptions, lab reports — all stored locally</p>
+    </div>
+    <div class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm mb-6">
+      <h3 class="font-bold text-slate-800 mb-4">Upload Document / Photo</h3>
+      <div class="grid gap-4 sm:grid-cols-3">
+        <label><span class="label">Patient ID *</span><input id="up_patient_id" class="input" placeholder="Patient ID"></label>
+        <label><span class="label">File Type</span>
+          <select id="up_file_type" class="input">
+            <option value="wound_photo">Wound Photo</option>
+            <option value="report">Lab Report</option>
+            <option value="prescription">Prescription</option>
+            <option value="general">General</option>
+          </select>
+        </label>
+        <label><span class="label">Choose File</span><input id="up_file" type="file" class="input" accept="image/*,.pdf,.jpg,.png,.jpeg"></label>
+      </div>
+      <button id="uploadBtn" type="button" class="mt-4 rounded-xl bg-med-600 text-white font-bold px-6 py-2.5 text-sm hover:bg-med-700">Upload</button>
+      <p id="uploadStatus" class="mt-2 text-xs text-slate-500 hidden"></p>
+    </div>
+    <div>
+      <div class="flex items-center gap-3 mb-3">
+        <input id="up_filter_id" class="input max-w-xs text-sm" placeholder="Filter by Patient ID">
+        <button id="filterUploadsBtn" type="button" class="rounded-xl bg-slate-100 px-4 py-2 text-sm font-bold hover:bg-slate-200">Filter</button>
+        <button id="allUploadsBtn" type="button" class="rounded-xl border px-4 py-2 text-sm font-bold hover:bg-slate-50">All</button>
+      </div>
+      <div id="uploadsList" class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <p class="text-slate-400 text-sm">Loading…</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================================================
+       TAB: OCR ANALYSIS
+  ================================================ -->
+  <div id="tab-ocr" class="tab-pane hidden">
+    <div class="mb-5">
+      <h2 class="text-2xl font-bold text-slate-900">🔬 OCR Lab Report Analysis</h2>
+      <p class="text-sm text-slate-500">Upload a lab report image or PDF for AI-powered analysis and health scoring</p>
+    </div>
+
+    <div class="grid gap-6 lg:grid-cols-[1fr_380px]">
+
+      <!-- Upload Form -->
+      <div class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+        <h3 class="font-bold text-slate-800 mb-4">Upload Lab Report</h3>
+        <div class="space-y-4">
+          <label><span class="label">Patient ID *</span><input id="ocr_patient_id" class="input" placeholder="Patient ID"></label>
+          <label>
+            <span class="label">Lab Report File (image/PDF)</span>
+            <div id="ocrDropzone" class="border-2 border-dashed border-slate-300 rounded-2xl p-8 text-center cursor-pointer hover:border-med-400 hover:bg-med-50 transition">
+              <div class="text-3xl mb-2">📄</div>
+              <p class="font-semibold text-slate-700 text-sm">Click to upload or drop file</p>
+              <p class="text-xs text-slate-400 mt-1">Supports JPG, PNG, PDF</p>
+              <input id="ocr_file" type="file" class="hidden" accept=".jpg,.jpeg,.png,.pdf,.bmp,.tiff">
+            </div>
+            <p id="ocrFileName" class="text-xs text-slate-500 mt-2 hidden"></p>
+          </label>
+          <button id="ocrAnalyzeBtn" type="button" class="w-full rounded-2xl bg-med-600 text-white font-bold py-3 text-sm hover:bg-med-700 flex items-center justify-center gap-2">
+            <span id="ocrBtnText">🔬 Analyze Report</span>
+            <svg id="ocrSpinner" class="hidden h-4 w-4 animate-spin" viewBox="0 0 24 24" fill="none">
+              <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="3" opacity=".25"/>
+              <path d="M21 12a9 9 0 0 1-9 9" stroke="currentColor" stroke-width="3"/>
+            </svg>
+          </button>
+        </div>
+
+        <!-- Past Reports -->
+        <div class="mt-6">
+          <div class="flex items-center gap-2 mb-3">
+            <h4 class="font-bold text-slate-800 text-sm">Past Reports</h4>
+            <div class="flex gap-2 ml-auto">
+              <input id="ocr_pid_filter" class="input max-w-xs text-xs" placeholder="Patient ID">
+              <button id="ocrLoadReportsBtn" type="button" class="rounded-xl bg-slate-100 px-3 py-1.5 text-xs font-bold hover:bg-slate-200">Load</button>
+            </div>
+          </div>
+          <div id="ocrPastReports" class="space-y-2">
+            <p class="text-slate-400 text-xs">Enter a patient ID and click Load.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Results Panel -->
+      <div id="ocrResultsPanel" class="space-y-4">
+        <div class="rounded-3xl border border-dashed border-slate-300 bg-white p-8 text-center shadow-sm">
+          <div class="text-4xl mb-3">🔬</div>
+          <h3 class="font-bold text-slate-900">Analysis Results</h3>
+          <p class="mt-2 text-sm text-slate-500">Upload a lab report to see the analysis here.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<footer class="mx-auto max-w-7xl px-4 pb-8 pt-2 text-center text-xs text-slate-400">
+  MedSphere v3.0 • AI-assisted triage prototype • BobHacks 2026 • IBM
+</footer>
+
+<script src="/static/auth.js"></script>
+<script src="/static/app.js"></script>
+<script src="/static/chatbot.js"></script>
+</body>
+</html>
