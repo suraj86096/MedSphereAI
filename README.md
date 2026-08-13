@@ -12,7 +12,7 @@
 
 65% of India's population lives in rural areas, yet fewer than **1 doctor exists per 10,000 people** in most districts. Trained village health workers (ASHA workers) lack structured tools to make evidence-based triage decisions. Patients travel 50–100 km for basic specialist consultation. Critical conditions — chest pain, stroke, snake bite — go undetected due to delayed or incorrect assessment.
 
-**MedSphere solves this** by putting a full AI clinic on a single laptop with no internet dependency, no cloud database, and no third-party video service.
+ 
 
 ---
 
