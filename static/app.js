@@ -969,17 +969,6 @@ function renderOcrResult(r) {
   const riskColor = r.risk_level === "LOW" ? "#059669" : r.risk_level === "MODERATE" ? "#d97706" : "#dc2626";
   const riskBg    = r.risk_level === "LOW" ? "bg-med-50 text-med-700 border-med-200" : r.risk_level === "MODERATE" ? "bg-amber-50 text-amber-700 border-amber-200" : "bg-red-50 text-red-700 border-red-200";
 
-  const findingsHtml = (r.findings || []).map(f => {
-    const sc = f.status === "NORMAL" ? "text-med-700 bg-med-50" : f.status === "HIGH" ? "text-red-700 bg-red-50" : "text-amber-700 bg-amber-50";
-    const icon = f.status === "NORMAL" ? "✓" : f.status === "HIGH" ? "↑" : "↓";
-    return `<tr class="border-b border-slate-100 last:border-0">
-      <td class="px-3 py-2 text-sm font-medium text-slate-700">${f.parameter}</td>
-      <td class="px-3 py-2 text-sm font-bold">${f.value} <span class="text-xs font-normal text-slate-400">${f.unit}</span></td>
-      <td class="px-3 py-2 text-xs text-slate-500">${f.normal_range}</td>
-      <td class="px-3 py-2"><span class="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-bold ${sc}">${icon} ${f.status}</span></td>
-    </tr>`;
-  }).join("");
-
   const recsHtml = (r.recommendations || []).map(rec =>
     `<li class="flex items-start gap-2 text-sm text-slate-700"><span class="text-med-600 mt-0.5">•</span>${rec}</li>`
   ).join("");
@@ -1014,25 +1003,6 @@ function renderOcrResult(r) {
       <div class="rounded-xl bg-slate-50 border border-slate-100 p-4">
         <p class="text-xs font-semibold text-slate-400 uppercase tracking-wide mb-1.5">AI Summary</p>
         <p class="text-sm text-slate-700 leading-relaxed">${r.summary}</p>
-      </div>` : ""}
-
-      <!-- Lab Findings table -->
-      ${findingsHtml ? `
-      <div>
-        <p class="text-xs font-semibold text-slate-400 uppercase tracking-wide mb-2">Lab Findings</p>
-        <div class="overflow-x-auto rounded-xl border border-slate-100">
-          <table class="w-full text-sm">
-            <thead class="bg-slate-50">
-              <tr>
-                <th class="text-left px-3 py-2 text-xs font-semibold text-slate-500 uppercase">Parameter</th>
-                <th class="text-left px-3 py-2 text-xs font-semibold text-slate-500 uppercase">Value</th>
-                <th class="text-left px-3 py-2 text-xs font-semibold text-slate-500 uppercase">Normal Range</th>
-                <th class="text-left px-3 py-2 text-xs font-semibold text-slate-500 uppercase">Status</th>
-              </tr>
-            </thead>
-            <tbody>${findingsHtml}</tbody>
-          </table>
-        </div>
       </div>` : ""}
 
       <!-- Recommendations -->

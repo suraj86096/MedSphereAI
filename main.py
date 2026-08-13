@@ -46,6 +46,22 @@ try:
 except ImportError:
     pass
 
+# =========================================================
+# BCRYPT COMPAT FIX  (newer bcrypt >= 4.x dropped __about__)
+# =========================================================
+
+try:
+    import bcrypt as _bcrypt_mod
+    if not hasattr(_bcrypt_mod, "__about__"):
+        import types as _types
+        _about = _types.ModuleType("bcrypt.__about__")
+        _about.__version__ = getattr(_bcrypt_mod, "__version__", "4.0.1")  # type: ignore[attr-defined]
+        _bcrypt_mod.__about__ = _about  # type: ignore[attr-defined]
+except Exception:
+    pass
+
+
+
 
 # =========================================================
 # OPTIONAL IMPORTS  (OCR / crypto / Groq — fail gracefully)
@@ -274,6 +290,27 @@ def _groq_triage_classify(complaint: str, vitals: dict) -> Optional[str]:
         return None
     except Exception:
         return None
+
+
+def _groq_suggest_complaint(raw_text: str) -> str:
+    """
+    Use Groq to normalise a raw (possibly regional-language) chief complaint
+    into a clean English medical description.
+    Returns the cleaned complaint string, or the original on failure.
+    """
+    system = (
+        "You are a medical assistant for a rural health clinic in India. "
+        "The health worker may have typed or spoken a patient's chief complaint in Hindi, "
+        "Hinglish, or another regional language. "
+        "Translate and normalise it into a concise English medical chief complaint "
+        "(max 15 words). Reply with ONLY the English complaint. No explanation, no punctuation beyond commas."
+    )
+    try:
+        result = _groq_chat(system, raw_text.strip(), max_tokens=40)
+        cleaned = result.strip()
+        return cleaned if cleaned else raw_text
+    except Exception:
+        return raw_text
 
 
 def _groq_ocr_analyze(extracted_text: str, filename: str) -> Optional[str]:
@@ -958,7 +995,7 @@ async def save_assessment(patient_id: str, body: PatientInput):
                 p["assessments"] = []
 
             data = body.model_dump()
-            risk = "UNKNOWN"
+            risk: Optional[str] = None
 
             if model is not None:
                 try:
@@ -973,6 +1010,24 @@ async def save_assessment(patient_id: str, body: PatientInput):
                     risk = str(model.predict(df)[0]).upper()
                 except Exception:
                     pass
+
+            # Groq cross-check / override (same logic as /api/predict)
+            if GROQ_AVAILABLE:
+                vitals = {k: v for k, v in data.items()
+                          if k != "Chief_complain" and v is not None}
+                groq_risk = _groq_triage_classify(
+                    data.get("Chief_complain", "") or "unknown", vitals
+                )
+                if groq_risk:
+                    if risk is None:
+                        risk = groq_risk
+                    else:
+                        risk_order = {"LOW": 0, "MODERATE": 1, "HIGH": 2}
+                        if risk_order.get(groq_risk, 0) > risk_order.get(risk, 0):
+                            risk = groq_risk
+
+            if not risk:
+                risk = "UNKNOWN"
 
             entry = {**data, "risk_level": risk, "recorded_at": _now()}
             p["assessments"].append(entry)
@@ -1629,3 +1684,30 @@ async def supported_languages():
         {"code": "pa-IN", "label": "Punjabi"},
         {"code": "or-IN", "label": "Odia"},
     ]
+
+
+# =========================================================
+# CHIEF COMPLAINT SUGGESTION  (Groq AI powered)
+# =========================================================
+
+@app.get("/api/suggest-complaint")
+async def suggest_complaint(text: str = ""):
+    """
+    Normalise / translate a raw chief complaint (Hindi / Hinglish / regional)
+    into a clean English medical description using Groq AI.
+
+    Query param:
+        text  — raw complaint string from voice input or typed field
+
+    Returns:
+        { "suggestion": "<normalised English complaint>", "groq_used": true/false }
+    """
+    if not text.strip():
+        raise HTTPException(status_code=400, detail="'text' query parameter is required")
+
+    if GROQ_AVAILABLE:
+        suggestion = _groq_suggest_complaint(text)
+        return {"suggestion": suggestion, "groq_used": True}
+
+    # Groq not available — return original text unchanged
+    return {"suggestion": text.strip(), "groq_used": False}
